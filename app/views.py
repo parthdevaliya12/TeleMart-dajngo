@@ -14,10 +14,17 @@ from django.utils.decorators import method_decorator
 
 class ProductView(View):
     def get(self, request):
-        # Filter products by category
-        lcd = Product.objects.filter(category='L')
-        led = Product.objects.filter(category='Led')
-        oled = Product.objects.filter(category='O')
+        query = request.GET.get('q')
+        
+        # Filter products by category and search query
+        if query:
+            lcd = Product.objects.filter(category='L', title__icontains=query)
+            led = Product.objects.filter(category='Led', title__icontains=query)
+            oled = Product.objects.filter(category='O', title__icontains=query)
+        else:
+            lcd = Product.objects.filter(category='L')
+            led = Product.objects.filter(category='Led')
+            oled = Product.objects.filter(category='O')
 
         # Calculate the cart count for the authenticated user
         if request.user.is_authenticated:

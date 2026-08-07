@@ -1,61 +1,192 @@
 {% extends 'app/base.html' %}
 {% load static %}
 {% block title %}Buy Now{% endblock title %}
+
 {% block main-content %}
-<div class="container">
-  <div class="row mt-5">
-    <div class="col-sm-6">
-      <h4>Order Summary</h4>
-      {% for item in cart_items %}
-      <hr>
-      <div class="card mb-2">
-        <div class="card-body">
-          <h5>Product: {{ item.product.title }}</h5>
-          <p>Quantity: {{ item.quantity }}</p>
-          <p class="fw-bold">Price: {{ item.total_cost }}</p>
-        </div>
-      </div>
-      {% endfor %}
-      <p class="fw-bold">Total Amount: {{ amount }}</p>
-      <small>Terms and Conditions: Lorem ipsum dolor sit amet consectetur adipisicing elit. Mollitia, ullam saepe! Iure optio repellat dolor velit, minus rem. Facilis cumque neque numquam laboriosam, accusantium adipisci nisi nihil in et quis?</small>
+<style>
+  .custom-selectable-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.4);
+  }
+  .custom-selectable-card:hover {
+    border-color: var(--accent-primary);
+    background: rgba(99, 102, 241, 0.1);
+    transform: translateY(-2px);
+  }
+  .btn-check:checked + .custom-selectable-card {
+    border-color: var(--accent-primary) !important;
+    background: rgba(99, 102, 241, 0.2) !important;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+  }
+  .btn-check:checked + .custom-selectable-card .check-indicator {
+    color: var(--accent-primary) !important;
+    opacity: 1 !important;
+  }
+  .check-indicator {
+    opacity: 0.3;
+    transition: opacity 0.3s ease;
+  }
+</style>
+
+<div class="container my-5">
+  <!-- Header -->
+  <div class="row mb-4 fade-in-up">
+    <div class="col-12 text-center">
+      <h1 class="display-5 fw-bold text-white mb-2">
+        <i class="fa-solid fa-credit-card text-primary me-3"></i>Checkout
+      </h1>
+      <p class="text-secondary">Complete your order and choose delivery details</p>
     </div>
-    <div class="col-sm-4 offset-sm-1">
-      <h4>Select Shipping Address</h4>
-      <hr>
-      <form action="/paymentdone">
-        {% for ad in add %}
-        <div class="card">
-          <div class="card-body">
-            <h5>{{ ad.name }}</h5>
-            <p>{{ ad.city }}, <br>{{ ad.state }},<br> {{ ad.zipcode }}</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Order Summary Column -->
+    <div class="col-lg-6 fade-in-up">
+      <div class="glass-card p-4 h-100">
+        <h4 class="mb-4 text-white pb-3 border-bottom border-secondary border-opacity-25 d-flex align-items-center justify-content-between">
+          <span><i class="fa-solid fa-box-open me-2 text-primary"></i> Order Summary</span>
+          <span class="badge bg-primary rounded-pill px-3 py-2 fs-6">{{ cart_items|length }} Item{% if cart_items|length > 1 %}s{% endif %}</span>
+        </h4>
+
+        <div class="mb-4" style="max-height: 380px; overflow-y: auto;">
+          {% for item in cart_items %}
+          <div class="glass-card mb-3 p-3 bg-dark bg-opacity-30 border border-secondary border-opacity-25">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="text-white mb-1 fw-semibold">Product: {{ item.product.title }}</h5>
+                <p class="text-secondary mb-0 small">Quantity: <span class="text-white fw-bold">{{ item.quantity }}</span></p>
+              </div>
+              <div class="text-end">
+                <p class="fw-bold text-accent mb-0 fs-6">Price: {{ item.total_cost }}</p>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="border-top border-secondary border-opacity-25 pt-3 mb-4">
+          <div class="d-flex justify-content-between align-items-center fs-5 fw-bold text-white">
+            <span>Total Amount:</span>
+            <span class="text-primary fs-4">{{ amount }}</span>
           </div>
         </div>
-        <div class="form-check mt-2 mb-5">
-          <input class="form-check-input" type="radio" name="custid" id="custid{{ forloop.counter }}" value="{{ ad.id }}" required>
-          <label class="form-check-label fw-bold" for="custid{{ forloop.counter }}">
-            {{ forloop.counter }}
-          </label>
+
+        <div class="p-3 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25">
+          <p class="small text-secondary mb-0">
+            <i class="fa-solid fa-circle-info me-2 text-primary"></i>
+            <strong>Terms and Conditions:</strong> Lorem ipsum dolor sit amet consectetur adipisicing elit. Mollitia, ullam saepe! Iure optio repellat dolor velit, minus rem. Facilis cumque neque numquam laboriosam, accusantium adipisci nisi nihil in et quis?
+          </p>
         </div>
-        {% endfor %}
-        <h4>Payment Method</h4>
-        <hr>
-        <div class="form-check">
-          <input class="form-check-input" type="radio" name="payment_method" id="googlepay" value="Google Pay" required>
-          <label class="form-check-label" for="googlepay">Google Pay</label>
+      </div>
+    </div>
+
+    <!-- Address & Payment Column -->
+    <div class="col-lg-6 fade-in-up">
+      <form action="/paymentdone" method="get">
+        <!-- Shipping Address Card -->
+        <div class="glass-card p-4 mb-4">
+          <h4 class="mb-4 text-white pb-3 border-bottom border-secondary border-opacity-25">
+            <i class="fa-solid fa-location-dot me-2 text-primary"></i> Select Shipping Address
+          </h4>
+
+          {% if add %}
+            <div class="d-flex flex-column gap-3 mb-2">
+              {% for ad in add %}
+              <div>
+                <input class="btn-check" type="radio" name="custid" id="custid{{ forloop.counter }}" value="{{ ad.id }}" required>
+                <label class="btn w-100 text-start p-3 rounded-3 text-white custom-selectable-card" for="custid{{ forloop.counter }}">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge bg-primary rounded-circle d-inline-flex justify-content-center align-items-center" style="width: 24px; height: 24px;">{{ forloop.counter }}</span>
+                      <h5 class="mb-0 text-white fw-bold">{{ ad.name }}</h5>
+                    </div>
+                    <i class="fa-solid fa-circle-check check-indicator fs-5 text-primary"></i>
+                  </div>
+                  <p class="mb-0 text-secondary small ps-4">
+                    {{ ad.city }}, <br>
+                    {{ ad.state }}, <br>
+                    <span class="text-white">{{ ad.zipcode }}</span>
+                  </p>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-4">
+              <i class="fa-solid fa-map-location-dot fs-1 text-secondary mb-3"></i>
+              <p class="text-secondary mb-3">No shipping addresses found.</p>
+              <a href="{% url 'profile' %}" class="btn btn-sm btn-outline-primary">
+                <i class="fa-solid fa-plus me-1"></i> Add Address in Profile
+              </a>
+            </div>
+          {% endif %}
         </div>
-        <div class="form-check">
-          <input class="form-check-input" type="radio" name="payment_method" id="debitcard" value="Debit Card" required>
-          <label class="form-check-label" for="debitcard">Debit Card</label>
-        </div>
-        <div class="form-check">
-          <input class="form-check-input" type="radio" name="payment_method" id="creditcard" value="Credit Card" required>
-          <label class="form-check-label" for="creditcard">Credit Card</label>
-        </div>
-        <div class="text-end">
-          <button type="submit" class="btn btn-warning mt-3 px-5 fw-bold">Process To Pay</button>
+
+        <!-- Payment Method Card -->
+        <div class="glass-card p-4">
+          <h4 class="mb-4 text-white pb-3 border-bottom border-secondary border-opacity-25">
+            <i class="fa-solid fa-wallet me-2 text-primary"></i> Payment Method
+          </h4>
+
+          <div class="d-flex flex-column gap-3 mb-4">
+            <div>
+              <input class="btn-check" type="radio" name="payment_method" id="googlepay" value="Google Pay" required>
+              <label class="btn w-100 text-start p-3 rounded-3 text-white custom-selectable-card" for="googlepay">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="d-flex align-items-center gap-3">
+                    <i class="fa-brands fa-google-pay fs-2 text-info"></i>
+                    <div>
+                      <h6 class="mb-0 fw-bold text-white">Google Pay</h6>
+                      <span class="small text-secondary">Pay securely with Google Pay</span>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-circle-check check-indicator fs-5 text-primary"></i>
+                </div>
+              </label>
+            </div>
+
+            <div>
+              <input class="btn-check" type="radio" name="payment_method" id="debitcard" value="Debit Card" required>
+              <label class="btn w-100 text-start p-3 rounded-3 text-white custom-selectable-card" for="debitcard">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-credit-card fs-4 text-warning"></i>
+                    <div>
+                      <h6 class="mb-0 fw-bold text-white">Debit Card</h6>
+                      <span class="small text-secondary">Pay using your debit card</span>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-circle-check check-indicator fs-5 text-primary"></i>
+                </div>
+              </label>
+            </div>
+
+            <div>
+              <input class="btn-check" type="radio" name="payment_method" id="creditcard" value="Credit Card" required>
+              <label class="btn w-100 text-start p-3 rounded-3 text-white custom-selectable-card" for="creditcard">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-money-check-dollar fs-4 text-success"></i>
+                    <div>
+                      <h6 class="mb-0 fw-bold text-white">Credit Card</h6>
+                      <span class="small text-secondary">Pay using your credit card</span>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-circle-check check-indicator fs-5 text-primary"></i>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="text-end">
+            <button type="submit" class="btn btn-warning mt-2 px-5 py-3 fw-bold fs-5 w-100 shadow">
+              <i class="fa-solid fa-lock me-2"></i>Process To Pay
+            </button>
+          </div>
         </div>
       </form>
-      <br>
     </div>
   </div>
 </div>

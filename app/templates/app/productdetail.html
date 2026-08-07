@@ -4,47 +4,64 @@
 {% block title %}Product Detail{% endblock title %}
 
 {% block main-content %}
-<div class="container my-5">
- <div class="row">
-    <div class="col-sm-6 text-center align-self-center">
-        <img src="{{ product.Product_image.url }}" alt="" class="img-fluid img-thumbnail" 
-        style="height: 300px;">
+<div class="container my-5 fade-in-up">
+  <div class="glass-card p-4 p-lg-5">
+    <div class="row align-items-center g-4">
+      <!-- Left Column: Product Image -->
+      <div class="col-lg-6 text-center">
+        <div class="p-3 bg-white rounded-4 shadow-sm d-inline-block w-100" style="max-width: 480px;">
+          <img src="{{ product.Product_image.url }}" alt="{{ product.title }}" class="img-fluid rounded-3" style="max-height: 380px; object-fit: contain;">
+        </div>
+      </div>
+      
+      <!-- Right Column: Product Detail Info -->
+      <div class="col-lg-6 ps-lg-4">
+        <h2 class="display-6 fw-bold text-white mb-3">Product: {{ product.title }}</h2>
+        
+        <div class="d-flex align-items-baseline gap-3 mb-3">
+          <span class="fs-2 fw-bold text-accent">Rs.{{ product.discounted_price }}</span>
+          {% if product.selling_price %}
+            <span class="fs-5 text-secondary text-decoration-line-through">Rs.{{ product.selling_price }}</span>
+          {% endif %}
+        </div>
+
+        <hr class="border-secondary border-opacity-25 my-4">
+
+        <div class="mb-4">
+          <h5 class="text-uppercase text-secondary fs-6 fw-semibold tracking-wider mb-2">Description</h5>
+          <p class="text-light opacity-90 fs-6 leading-relaxed mb-0">{{ product.description }}</p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+          {% if product.stock > 0 %}
+            {% if request.user.is_authenticated %}
+              {% if item_already_in_cart %}
+                <a href="{% url 'showcart' %}" class="btn btn-warning shadow px-5 py-3 fw-bold rounded-3">Go To Cart</a>
+              {% else %}
+                <form action="/add-to-cart" class="d-inline">
+                  <input type="hidden" name="prod_id" value="{{ product.id }}" id="prod_id">
+                  <button type="submit" class="btn btn-primary shadow px-5 py-3 fw-bold rounded-3">Add to Cart</button>
+                </form>
+              {% endif %}
+            {% endif %}
+
+            {% if not request.user.is_authenticated %}
+              <form action="/add-to-cart" class="d-inline">
+                <input type="hidden" name="prod_id" value="{{ product.id }}" id="prod_id">
+                <button type="submit" class="btn btn-primary shadow px-5 py-3 fw-bold rounded-3">Add to Cart</button>
+              </form>
+            {% endif %}
+          
+          {% else %}
+            <p class="text-danger fw-bold fs-5 mb-0">Out of Stock</p>
+          {% endif %}
+
+          <a href="{% url 'checkout' %}" class="btn btn-primary shadow px-5 py-3 fw-bold rounded-3 {% if product.stock == 0 %}disabled{% endif %}">
+            Buy Now
+          </a>
+        </div>
+      </div>
     </div>
-     
-  <div class="col-sm-5 offset-sm-1">
-   <h2>Product: {{ product.title }}</h2>
-   <hr>
-   <p>{{ product.description }}</p> <br>
-   <h4>Rs.{{ product.discounted_price }} 
-    <small class="fw-light text-decoration-line-through">{{ product.selling_price }}</small></h4> <br>
-   
-   {% if product.stock > 0 %}
-       {% if request.user.is_authenticated %}
-           {% if item_already_in_cart %}
-               <a href="{% url 'showcart' %}" class="btn btn-warning shadow px-5 py-2 ms-4">Go To Cart</a>
-           {% else %}
-               <form action="/add-to-cart" class="d-inline">
-                   <input type="hidden" name="prod_id" value="{{ product.id }}" id="prod_id">
-                   <button type="submit" class="btn btn-primary shadow px-5 py-2">Add to Cart</button>
-               </form>
-           {% endif %}
-       {% endif %}
-   
-       {% if not request.user.is_authenticated %}
-           <form action="/add-to-cart" class="d-inline">
-               <input type="hidden" name="prod_id" value="{{ product.id }}" id="prod_id">
-               <button type="submit" class="btn btn-primary shadow px-5 py-2">Add to Cart</button>
-           </form>
-       {% endif %}
-   
-   {% else %}
-       <p class="text-danger">Out of Stock</p> <!-- Show "Out of Stock" message -->
-   {% endif %}
-   
-   <a href="{% url 'checkout' %}" class="btn btn-danger shadow px-5 py-2 ms-4 {% if product.stock == 0 %}disabled{% endif %}">
-       Buy Now</a>
-   
   </div>
- </div>
 </div>
 {% endblock main-content %}

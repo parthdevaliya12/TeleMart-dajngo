@@ -1,14 +1,29 @@
 {% extends 'app/base.html' %}
 {% load static %}
 {% block title %}EmptyCart{% endblock title %}
+
 {% block main-content %}
 <div class="container my-5">
- <div class="row">
-  <h1 class="text-center mb-5">Your Cart Is Empty</h1>
-  <div class="text-center">
-    <img src="{% static 'app/images/emptycart.png'%}" alt=""
-    class="img-fluid img-thumbnail w-25">
+  <div class="row justify-content-center fade-in-up">
+    <div class="col-lg-6 col-md-8 col-sm-10 text-center">
+      <div class="glass-card p-5 my-4">
+        <h1 class="display-6 fw-bold text-white mb-4">Your Cart Is Empty</h1>
+        
+        <div class="position-relative d-inline-block my-3 p-4 rounded-circle bg-primary bg-opacity-10 border border-primary border-opacity-25 shadow-lg">
+          <img src="{% static 'app/images/emptycart.png' %}" alt="Empty Cart" class="img-fluid" style="max-width: 200px; height: auto; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));">
+        </div>
+        
+        <p class="text-secondary mt-4 mb-4 fs-6 px-md-3">
+          Your shopping cart is currently waiting for your selection. Explore our premium collection of next-gen smart TVs.
+        </p>
+
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+          <a href="{% url 'home' %}" class="btn btn-primary px-4 py-3 fw-bold fs-6 d-flex align-items-center justify-content-center gap-2">
+            <i class="fa-solid fa-cart-plus"></i> Start Shopping Now
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
 </div>
 {% endblock main-content %}

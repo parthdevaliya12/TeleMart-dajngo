@@ -1,36 +1,76 @@
 {% extends 'app/base.html' %}
 {% load static %}
 {% block title %}Address{% endblock title %}
-{% block main-content %}
-<div class="container my-5">
- <div class="row">
-    <h3>Welcome <span class="text-capitalize">{{request.user}}</span></h3>
-        <div class="col-sm-2 border-end">
-   <ul class="list-unstyled">
-    <li class="d-grid"><a href="{% url 'profile' %}"
-         class="btn">Profile</a></li>
-    <li class="d-grid"><a href="{% url 'address' %}"
-         class="btn {{active}}">Address</a></li>
-   </ul>
-  </div>
-  <div class="col-sm-9 offset-sm-1">
-   <div class="row">
-    {% for ad in add %}
-    <div class="col-sm-6">
-     <div class="card">
-      <div class="card-body">
-       <h3>Address {{forloop.counter}}</h3>
-       <p>Name: {{ad.name}}</p>
-       <p>City: {{ad.city}}</p>
-       <p>State:  {{ad.state}}</p>
-       <p>Zipcode: {{ad.zipcode}}</p>
 
-      </div>
-     </div>
+{% block main-content %}
+<div class="container py-5">
+  <!-- Greeting Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4 fade-in-up">
+    <div>
+      <h2 class="fw-bold text-white mb-1">
+        Welcome, <span class="text-capitalize text-primary">{{ request.user }}</span>
+      </h2>
+      <p class="text-secondary mb-0">Manage your saved delivery locations and shipping addresses</p>
     </div>
-    {% endfor %}
-   </div>
   </div>
- </div>
+
+  <div class="row">
+    <!-- Sidebar Navigation -->
+    <div class="col-lg-3 col-md-4 mb-4">
+      <div class="glass-card p-3 fade-in-up">
+        <div class="nav flex-column gap-2">
+          <a href="{% url 'profile' %}" class="nav-link text-secondary d-flex align-items-center py-2.5 px-3 rounded-3 text-decoration-none">
+            <i class="fa-solid fa-id-card me-3 fs-5 text-primary"></i>
+            <span class="fw-semibold">Profile</span>
+          </a>
+          <a href="{% url 'address' %}" class="btn btn-primary text-start d-flex align-items-center py-2.5 px-3 shadow">
+            <i class="fa-solid fa-location-dot me-3 fs-5"></i>
+            <span class="fw-semibold">Address</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address Cards Section -->
+    <div class="col-lg-9 col-md-8">
+      <div class="row g-4">
+        {% for ad in add %}
+          <div class="col-md-6">
+            <div class="glass-card p-4 fade-in-up h-100 d-flex flex-column justify-content-between shadow-lg">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-secondary border-opacity-25 pb-2">
+                  <h5 class="fw-bold text-white mb-0">
+                    <i class="fa-solid fa-house-user text-primary me-2"></i>Address {{ forloop.counter }}
+                  </h5>
+                  <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 px-2.5 py-1 rounded-pill">
+                    Saved
+                  </span>
+                </div>
+                <div class="address-details">
+                  <p class="mb-2 text-light"><strong class="text-secondary d-inline-block" style="width: 80px;">Name:</strong> {{ ad.name }}</p>
+                  <p class="mb-2 text-light"><strong class="text-secondary d-inline-block" style="width: 80px;">City:</strong> {{ ad.city }}</p>
+                  <p class="mb-2 text-light"><strong class="text-secondary d-inline-block" style="width: 80px;">State:</strong> {{ ad.state }}</p>
+                  <p class="mb-0 text-light"><strong class="text-secondary d-inline-block" style="width: 80px;">Zipcode:</strong> {{ ad.zipcode }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="glass-card p-5 text-center fade-in-up shadow-lg">
+              <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                <i class="fa-solid fa-map-location-dot fs-1 text-primary"></i>
+              </div>
+              <h4 class="fw-bold text-white mb-2">No Saved Addresses</h4>
+              <p class="text-secondary mb-4">You haven't added any shipping addresses yet. Update your profile to add a default address.</p>
+              <a href="{% url 'profile' %}" class="btn btn-primary px-4 py-2 fw-semibold">
+                <i class="fa-solid fa-plus me-2"></i>Add Address
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock main-content %}

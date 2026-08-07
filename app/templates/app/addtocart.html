@@ -1,85 +1,102 @@
 {% extends 'app/base.html' %}
 {% load static %}
-{% block title %}Cart{% endblock title %}
+{% block title %}Shopping Cart{% endblock title %}
+
 {% block main-content %}
 <div class="container my-5">
- <div class="row">
-  <h1 class="text-center mb-5">Shopping Cart</h1>
-  <div class="col-sm-8">
-  <div class="card">
-   <div class="card-body">
-    <h3>Cart</h3>
-    {% for cart in carts %}
-    <hr>
-    <div class="row">
-     <div class="col-sm-3 text-center align-self-center">
-      <img src="{{cart.product.Product_image.url}}" alt="" class="img-fluid img-thumbnail shadow-sm" height="150" width="150">
-     </div>
-     <div class="col-sm-9">
-      <div>
-       <h5>{{cart.product.title}}</h5>
-       <p class="mb-2 text-muted small">
-        Description: {{cart.product.description}}</p>
-       <div class="my-3">
-        <label for="quantity">Quantity:</label>
-        <a class="minus-cart btn" pid="{{cart.product.id}}">
-          <i class="fas fa-minus-square fa-lg"></i>
-        </a>
-        <span id="quantity">{{cart.quantity}}</span>
-        <a class="plus-cart btn" pid="{{cart.product.id}}" 
-           {% if cart.quantity >= cart.product.stock %}disabled{% endif %}>
-          <i class="fas fa-plus-square fa-lg"></i>
-        </a>
-       </div> 
-       <div class="d-flex justify-content-between">
-        <a href="#" class="btn btn-sm btn-secondary mr-3 remove-cart" pid="{{cart.product.id}}">
-          Remove item 
-        </a>
-        <p class="mb-0">
-          <span><strong>{{cart.product.discounted_price}}</strong></span>
-        </p>
-       </div>
-      </div>
-     </div>
+  <!-- Page Header -->
+  <div class="row mb-4 fade-in-up">
+    <div class="col-12 text-center">
+      <h1 class="display-5 fw-bold text-white mb-2">
+        <i class="fa-solid fa-cart-shopping text-primary me-3"></i>Shopping Cart
+      </h1>
+      <p class="text-secondary">Review your selected items and proceed to checkout</p>
     </div>
-    {% endfor %}
-    <hr class="text-muted">
-   </div>
-   </div>
   </div>
 
-  <div class="col-sm-4">
-   <div class="card">
-    <div class="card-body">
-      <h3>The Total Amount of</h3>
-      <ul class="list-group">
-       <li class="list-group-item d-flex justify-content-between align-items-center border-0 px-0 pb-0">
-        Amount<span>Rs. <span id="amount">{{amount}}</span> </span></li>
-       <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-        Shipping<span>Rs. 00</span></li>
-       <li class="list-group-item d-flex justify-content-between align-items-center border-0 px-0 mb-3">
-        <div>
-           <strong>Total</strong> 
-         <span><strong>Rs. {{amount}}</strong></span>
-       </li>
-      </ul>
-      <div class="d-grid">
-        <a href="{% url 'checkout' %}" class="btn btn-primary">Place Order</a>
+  <div class="row g-4">
+    <!-- Cart Items Section -->
+    <div class="col-lg-8 fade-in-up">
+      <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+          <h4 class="mb-0 text-white"><i class="fa-solid fa-list-check me-2 text-primary"></i> Cart Items</h4>
+          <span class="badge bg-primary rounded-pill px-3 py-2 fs-6">{{ carts|length }} Item{% if carts|length > 1 %}s{% endif %}</span>
+        </div>
+
+        {% for cart in carts %}
+        <div class="row cart-item-row align-items-center py-4 {% if not forloop.last %}border-bottom border-secondary border-opacity-25{% endif %}">
+          <div class="col-md-3 col-sm-4 text-center mb-3 mb-sm-0">
+            <div class="p-2 rounded-3 bg-white d-inline-block shadow-sm overflow-hidden" style="max-width: 140px;">
+              <img src="{{cart.product.Product_image.url}}" alt="{{cart.product.title}}" class="img-fluid rounded" style="max-height: 110px; object-fit: contain;">
+            </div>
+          </div>
+          <div class="col-md-9 col-sm-8">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h5 class="text-white mb-1 fw-semibold">{{cart.product.title}}</h5>
+                <p class="text-secondary small mb-2 text-truncate" style="max-width: 380px;">
+                  Description: {{cart.product.description}}
+                </p>
+              </div>
+              <div class="text-end">
+                <span class="fs-5 fw-bold text-accent">Rs. {{cart.product.discounted_price}}</span>
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2">
+              <div class="d-flex align-items-center bg-dark bg-opacity-60 rounded-3 p-1 border border-secondary border-opacity-25">
+                <label class="text-secondary small me-2 ps-2">Qty:</label>
+                <a class="minus-cart btn btn-sm btn-link text-light p-1 px-2" pid="{{cart.product.id}}" role="button">
+                  <i class="fas fa-minus text-secondary"></i>
+                </a>
+                <span id="quantity" class="px-3 fw-bold text-white fs-6">{{cart.quantity}}</span>
+                <a class="plus-cart btn btn-sm btn-link text-light p-1 px-2" pid="{{cart.product.id}}" role="button" {% if cart.quantity >= cart.product.stock %}disabled{% endif %}>
+                  <i class="fas fa-plus text-primary"></i>
+                </a>
+              </div>
+              
+              <a href="#" class="btn btn-sm btn-outline-danger remove-cart d-flex align-items-center gap-2 px-3 py-2" pid="{{cart.product.id}}">
+                <i class="fa-solid fa-trash-can"></i> Remove Item
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
       </div>
     </div>
-   </div>
+
+    <!-- Summary Section -->
+    <div class="col-lg-4 fade-in-up">
+      <div class="glass-card p-4 sticky-top" style="top: 100px;">
+        <h4 class="mb-4 text-white pb-3 border-bottom border-secondary border-opacity-25">
+          <i class="fa-solid fa-receipt me-2 text-primary"></i> Order Summary
+        </h4>
+        
+        <ul class="list-group list-group-flush bg-transparent mb-4">
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent text-secondary border-secondary border-opacity-25">
+            <span>Amount</span>
+            <span class="text-white fw-semibold">Rs. <span id="amount">{{amount}}</span></span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent text-secondary border-secondary border-opacity-25">
+            <span>Shipping</span>
+            <span class="text-success fw-semibold">Rs. 00</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent text-white fw-bold fs-5 pt-3 border-0">
+            <span>Total</span>
+            <span class="text-primary">Rs. {{amount}}</span>
+          </li>
+        </ul>
+        
+        <div class="d-grid gap-2">
+          <a href="{% url 'checkout' %}" class="btn btn-primary py-3 fs-6 fw-bold d-flex justify-content-center align-items-center gap-2">
+            <span>Place Order</span> <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="{% url 'home' %}" class="btn btn-outline-primary py-2 mt-2">
+            <i class="fa-solid fa-arrow-left me-1"></i> Continue Shopping
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
- </div>
-</div>
-<div class="container">
- <div class="row">
-  <div class="col-sm-8">
-   <div class="card">
-    {% comment %} <div class="card-body">
-      <h5 class="mb-4">We accept</h5>
-    </div> {% endcomment %}
-  </div>
-  </div>
- </div>
 </div>
 {% endblock main-content %}

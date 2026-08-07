@@ -1,6 +1,29 @@
 {% extends 'app/base.html' %}
 {% load static %}
 {% block title %}Buy Now{% endblock title %}
+
 {% block main-content %}
-Product Buy Now
+<div class="container my-5 d-flex justify-content-center align-items-center" style="min-height: 60vh;">
+  <div class="row w-100 justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="glass-card p-5 text-center fade-in-up">
+        <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex p-4 mb-4 text-primary">
+          <i class="fa-solid fa-bolt display-4"></i>
+        </div>
+        <h2 class="fw-bold text-white mb-3">Product Buy Now</h2>
+        <p class="text-secondary lead mb-4">
+          You are proceeding with instant checkout. Your item is ready for immediate processing and secure payment.
+        </p>
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+          <a href="{% url 'showcart' %}" class="btn btn-primary px-4 py-2">
+            <i class="fa-solid fa-shopping-bag me-2"></i>Go to Checkout
+          </a>
+          <a href="{% url 'home' %}" class="btn btn-outline-primary px-4 py-2">
+            <i class="fa-solid fa-arrow-left me-2"></i>Continue Shopping
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock main-content %}
